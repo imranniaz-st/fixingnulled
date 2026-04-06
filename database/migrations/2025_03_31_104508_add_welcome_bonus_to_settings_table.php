@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!site('welcome_bonus')) {
+        if (!Setting::where('key', 'welcome_bonus')->exists()) {
             $setting = new Setting();
             $setting->key = 'welcome_bonus';
             $setting->value = 0;

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 
 class GlobalVariablesServiceProvider extends ServiceProvider
@@ -22,7 +23,7 @@ class GlobalVariablesServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        if (!file_exists(public_path('install.php'))) {
+        if (!file_exists(public_path('install.php')) && Schema::hasTable('settings')) {
             $site = Cache::rememberForever('site', function () {
                 return Setting::all()->keyBy('key');
             });

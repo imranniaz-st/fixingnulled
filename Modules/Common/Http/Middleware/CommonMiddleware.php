@@ -22,15 +22,27 @@ class CommonMiddleware
         $license_check = Cache::remember('license_check', 60 * 60 * 12, function () use ($domain) {
             $url = endpoint('verify-license');
 
-            $response = Http::withHeaders([
-                'X-DOMAIN' => $domain,
-                'X-CACHE-URL' => route('cache-clear'),
-                'X-VERSION' => env('APP_VERSION')
-            ])->get($url);
+            if (!is_string($url) || trim($url) === '') {
+                return null;
+            }
+
+            try {
+                $response = Http::withHeaders([
+                    'X-DOMAIN' => $domain,
+                    'X-CACHE-URL' => route('cache-clear'),
+                    'X-VERSION' => env('APP_VERSION')
+                ])->get($url);
+            } catch (\Throwable $e) {
+                return null;
+            }
 
             return $response->body();
             // dd($response->body());
         });
+
+        if (!$license_check) {
+            return $response;
+        }
 
         $responseData = json_decode($license_check);
 
